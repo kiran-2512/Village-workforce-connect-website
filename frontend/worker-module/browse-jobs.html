@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browse Jobs - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Search Box */
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        /* Jobs Grid */
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        /* Job Card */
+        .job-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: 0.3s;
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .job-card h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .job-card p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .apply-btn {
+            margin-top: 15px;
+            width: 100%;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .apply-btn:hover {
+            background: #256428;
+        }
+
+        .no-jobs {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 16px;
+            color: #666;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>Browse Available Jobs</h1>
+        <p>Discover employment opportunities in nearby villages.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Search -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by job title, village, or employer..."
+                onkeyup="filterJobs()" />
+        </div>
+
+        <!-- Jobs Container -->
+        <div id="jobsContainer" class="jobs-grid"></div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // ===============================================
+            // Replace the hardcoded `jobs` array with this code
+            // File: frontend/worker-module/browse-jobs.html
+            // This will fetch jobs dynamically from Flask backend
+            // ===============================================
+
+            // Backend API URL
+            const API_BASE_URL = "http://127.0.0.1:5000";
+
+            // Global jobs array
+            let jobs = [];
+
+            // DOM element
+            const jobsContainer = document.getElementById("jobsContainer");
+
+            // ===============================================
+            // Fetch Jobs from Backend (backend/jobs.json)
+            // ===============================================
+            async function fetchJobs() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/jobs`);
+                    const data = await response.json();
+
+                    // Ensure data is always an array
+                    jobs = Array.isArray(data) ? data : [];
+
+                    // Optional: show only open jobs
+                    jobs = jobs.filter(job => job.status === "Open");
+
+                    // Render jobs on page
+                    renderJobs(jobs);
+
+                    console.log("Jobs loaded from backend:", jobs);
+                } catch (error) {
+                    console.error("Error fetching jobs:", error);
+
+                    jobsContainer.innerHTML = `
+            <div class="no-jobs">
+                <h2>Unable to Load Jobs</h2>
+                <p>Please make sure the backend server is running.</p>
+            </div>
+        `;
+                }
+            }
+
+            // ===============================================
+            // Render Jobs
+            // ===============================================
+            function renderJobs(jobList) {
+                jobsContainer.innerHTML = "";
+
+                if (jobList.length === 0) {
+                    jobsContainer.innerHTML = `
+            <div class="no-jobs">
+                <h2>No Jobs Available</h2>
+                <p>Employers have not posted any jobs yet.</p>
+            </div>
+        `;
+                    return;
+                }
+
+                jobList.forEach(job => {
+                    const card = document.createElement("div");
+                    card.className = "job-card";
+
+                    // Convert backend data format to UI display
+                    card.innerHTML = `
+            <h3>${job.jobTitle}</h3>
+            <p><strong>Employer:</strong> ${job.employer_name}</p>
+            <p><strong>Village:</strong> ${job.village}</p>
+            <p><strong>Category:</strong> ${job.category}</p>
+            <p><strong>Workers Needed:</strong> ${job.workersNeeded}</p>
+            <p><strong>Daily Wage:</strong> ₹${job.wage}/day</p>
+            <p><strong>Duration:</strong> ${job.duration} day(s)</p>
+            <p><strong>Skills Required:</strong> ${job.skills || "Not specified"}</p>
+            <p><strong>Description:</strong> ${job.description}</p>
+            <button
+                class="apply-btn"
+                onclick="applyJob('${job.job_id}')"
+            >
+                Apply Now
+            </button>
+        `;
+
+                    jobsContainer.appendChild(card);
+                });
+            }
+
+            // ===============================================
+            // Search Filter
+            // ===============================================
+            function filterJobs() {
+                const keyword = document
+                    .getElementById("searchInput")
+                    .value
+                    .toLowerCase();
+
+                const filteredJobs = jobs.filter(job =>
+                    job.jobTitle.toLowerCase().includes(keyword) ||
+                    job.employer_name.toLowerCase().includes(keyword) ||
+                    job.village.toLowerCase().includes(keyword) ||
+                    job.category.toLowerCase().includes(keyword)
+                );
+
+                renderJobs(filteredJobs);
+            }
+
+            // ===============================================
+            // Apply for Job
+            // ===============================================
+            async function applyJob(jobId) {
+                const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+                if (!user) {
+                    alert("Please login first.");
+                    window.location.href = "../index.html";
+                    return;
+                }
+
+                const applicationData = {
+                    job_id: jobId,
+                    worker_id: user.id,
+                    worker_name: user.name,
+                    phone: user.phone,
+                    village: user.village,
+                    skills: user.skills || "",
+                    experience: user.experience || ""
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/applications`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(applicationData)
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        alert("Application submitted successfully!");
+                    } else {
+                        alert(result.message || "Failed to submit application.");
+                    }
+                } catch (error) {
+                    console.error("Error applying for job:", error);
+                    alert("Unable to connect to the backend server.");
+                }
+            }
+
+            // ===============================================
+            // Navigation Functions
+            // ===============================================
+            function goBack() {
+                window.location.href = "../dashboard.html";
+            }
+
+            function logout() {
+                localStorage.removeItem("loggedInUser");
+                window.location.href = "../index.html";
+            }
+
+            // ===============================================
+            // Initial Load
+            // ===============================================
+            fetchJobs();
+    </script>
+
+</body>
+
+</html>

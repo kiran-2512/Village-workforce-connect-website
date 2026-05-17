@@ -1,0 +1,238 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f5f5f5;
+}
+
+/* NAVBAR */
+
+.navbar{
+    background:#1a8f5e;
+    color:white;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:15px 40px;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.nav-buttons button{
+
+    padding:10px 20px;
+    border:none;
+    border-radius:5px;
+
+    cursor:pointer;
+    margin-left:10px;
+
+    font-size:15px;
+}
+
+/* HERO */
+
+.hero{
+
+    height:400px;
+
+    background:url('https://images.pexels.com/photos/235725/pexels-photo-235725.jpeg')
+    center/cover no-repeat;
+
+    position:relative;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    color:white;
+}
+
+.overlay{
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,0.5);
+}
+
+.hero-content{
+
+    position:relative;
+    z-index:1;
+}
+
+.hero h1{
+    font-size:55px;
+    margin-bottom:20px;
+}
+
+.hero p{
+    font-size:22px;
+}
+
+/* FORM */
+
+.form-container{
+
+    width:400px;
+
+    margin:40px auto;
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:10px;
+
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.form-container h2{
+
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.form-container input,
+.form-container select{
+
+    width:100%;
+
+    padding:12px;
+
+    margin:10px 0;
+
+    border:1px solid #ccc;
+
+    border-radius:5px;
+}
+
+.form-container button{
+
+    width:100%;
+
+    padding:12px;
+
+    border:none;
+
+    background:#1a8f5e;
+
+    color:white;
+
+    font-size:16px;
+
+    cursor:pointer;
+
+    border-radius:5px;
+}
+
+/* FEATURES */
+
+.features{
+
+    display:flex;
+    justify-content:center;
+    gap:30px;
+
+    padding:50px;
+
+    flex-wrap:wrap;
+}
+
+.feature-card{
+
+    background:white;
+
+    width:300px;
+
+    padding:30px;
+
+    text-align:center;
+
+    border-radius:10px;
+
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.feature-card i{
+
+    font-size:40px;
+
+    color:#1a8f5e;
+
+    margin-bottom:20px;
+}
+
+.feature-card h3{
+    margin-bottom:10px;
+}
+
+/* FOOTER */
+
+footer{
+
+    background:#1a8f5e;
+
+    color:white;
+
+    text-align:center;
+
+    padding:20px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .hero h1{
+        font-size:35px;
+    }
+
+    .form-container{
+        width:90%;
+    }
+
+    .navbar{
+        flex-direction:column;
+        gap:10px;
+    }
+}
+
+.feature-card {
+    background: #ffffff;      /* Keeps the card white */
+    border: 1px solid #ddd;   /* Adds a light border for definition */
+    border-radius: 8px;       /* Rounds the corners as seen in the photo */
+    cursor: pointer;          /* Shows the hand icon when you hover */
+    padding: 20px;
+    transition: transform 0.2s, box-shadow 0.2s; /* Makes it feel interactive */
+    outline: none;            /* Removes the blue outline when clicked */
+    width: 100%;              /* Ensures it fits within its layout container */
+}
+
+.feature-card:hover {
+    transform: translateY(-5px); /* Gentle lift effect on hover */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); /* Adds a shadow when hovering */
+}
+
+.feature-card i {
+    color: #2d6a4f;           /* Matches the green theme for the icons */
+    font-size: 2rem;
+    margin-bottom: 10px;
+}

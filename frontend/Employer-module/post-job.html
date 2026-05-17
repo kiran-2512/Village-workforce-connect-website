@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Post Job - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Form Container */
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-card h2 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            margin-top: 25px;
+            width: 100%;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover {
+            background: #256428;
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>Post a New Job</h1>
+        <p>Create detailed job opportunities for rural workers.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="form-card">
+            <h2>Job Details</h2>
+
+            <form id="jobForm">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="jobTitle">Job Title</label>
+                        <input type="text" id="jobTitle" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option>Farming</option>
+                            <option>Construction</option>
+                            <option>Electrical</option>
+                            <option>Plumbing</option>
+                            <option>Dairy</option>
+                            <option>Transportation</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="village">Village</label>
+                        <input type="text" id="village" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workersNeeded">Workers Needed</label>
+                        <input type="number" id="workersNeeded" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wage">Daily Wage (₹)</label>
+                        <input type="number" id="wage" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Duration (Days)</label>
+                        <input type="number" id="duration" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact">Contact Number</label>
+                        <input type="tel" id="contact" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="skills">Required Skills</label>
+                        <input type="text" id="skills" placeholder="e.g. Harvesting, Masonry, Wiring">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="description">Job Description</label>
+                        <textarea id="description" placeholder="Describe the work details, timings, and expectations."
+                            required></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-paper-plane"></i> Post Job
+                </button>
+            </form>
+
+            <div id="successMessage" class="success-message">
+                Job posted successfully!
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Backend API URL
+        const API_BASE_URL = "http://127.0.0.1:5000";
+
+        // DOM Elements
+        const jobForm = document.getElementById("jobForm");
+        const successMessage = document.getElementById("successMessage");
+
+        // Handle Form Submission
+        jobForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            // Get logged-in employer information
+            const loggedInUser =
+                JSON.parse(localStorage.getItem("loggedInUser"));
+
+            // Check if user is logged in
+            if (!loggedInUser) {
+                alert("Please login first.");
+                window.location.href = "../index.html";
+                return;
+            }
+
+            // Collect form data
+            const jobData = {
+                employer_id: loggedInUser.id,
+                employer_name: loggedInUser.name,
+
+                jobTitle: document.getElementById("jobTitle").value.trim(),
+                category: document.getElementById("category").value,
+                village: document.getElementById("village").value.trim(),
+                workersNeeded: parseInt(
+                    document.getElementById("workersNeeded").value
+                ),
+                wage: parseInt(
+                    document.getElementById("wage").value
+                ),
+                duration: parseInt(
+                    document.getElementById("duration").value
+                ),
+                startDate: document.getElementById("startDate").value,
+                contact: document.getElementById("contact").value.trim(),
+                skills: document.getElementById("skills").value.trim(),
+                description: document.getElementById("description").value.trim()
+            };
+
+            // Basic validation
+            if (
+                !jobData.jobTitle ||
+                !jobData.category ||
+                !jobData.village ||
+                !jobData.workersNeeded ||
+                !jobData.wage ||
+                !jobData.duration ||
+                !jobData.startDate ||
+                !jobData.contact ||
+                !jobData.description
+            ) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+
+            try {
+                // Send data to Flask backend
+                const response = await fetch(`${API_BASE_URL}/jobs`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(jobData)
+                });
+
+                // Parse response JSON
+                const result = await response.json();
+
+                // Check if backend returned success
+                if (response.ok && result.success) {
+                    // Show success message
+                    successMessage.textContent =
+                        `Job posted successfully! Job ID: ${result.job.job_id}`;
+
+                    successMessage.style.display = "block";
+
+                    // Reset form
+                    jobForm.reset();
+
+                    // Hide success message after 4 seconds
+                    setTimeout(() => {
+                        successMessage.style.display = "none";
+                    }, 4000);
+
+                    // Optional debugging
+                    console.log("Job created successfully:", result.job);
+                } else {
+                    // Show backend error message
+                    alert(result.message || "Failed to post job.");
+                    console.error("Backend Error:", result);
+                }
+            } catch (error) {
+                // Network or server error
+                console.error("Error posting job:", error);
+
+                alert(
+                    "Unable to connect to the backend server.\n\n" +
+                    "Make sure:\n" +
+                    "1. Flask server is running.\n" +
+                    "2. API URL is correct.\n" +
+                    "3. No CORS issues are present."
+                );
+            }
+        });
+
+        // Navigate back to dashboard
+        function goBack() {
+            window.location.href = "../dashboard.html";
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem("loggedInUser");
+            window.location.href = "../index.html";
+        }
+    </script>
+</body>
+
+</html>

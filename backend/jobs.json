@@ -1,0 +1,40 @@
+[
+    {
+        "job_id": "JOB001",
+        "employer_id": "USR004",
+        "employer_name": "kitty",
+        "jobTitle": "1",
+        "category": "Farming",
+        "village": "1",
+        "workersNeeded": 1,
+        "wage": 1,
+        "duration": 1,
+        "startDate": "2026-05-15",
+        "contact": "111111111111111111",
+        "skills": "1\\1",
+        "description": "1",
+        "progress": 0,
+        "status": "Open",
+        "selected_workers": [],
+        "postedAt": "2026-05-14T14:55:56.145710"
+    },
+    {
+        "job_id": "JOB002",
+        "employer_id": "USR004",
+        "employer_name": "kitty",
+        "jobTitle": "1",
+        "category": "Farming",
+        "village": "1",
+        "workersNeeded": 1,
+        "wage": 1,
+        "duration": 11,
+        "startDate": "2026-05-28",
+        "contact": "1233444444444444444",
+        "skills": "aaaa",
+        "description": "aaaa",
+        "progress": 0,
+        "status": "Open",
+        "selected_workers": [],
+        "postedAt": "2026-05-16T20:15:23.874996"
+    }
+]

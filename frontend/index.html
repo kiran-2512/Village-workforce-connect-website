@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Village Workforce Connect</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style (1).css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🌾 Village Workforce Connect
+        </div>
+
+        <div class="nav-buttons">
+            <button onclick="showLogin()">Login</button>
+            <button onclick="showRegister()">Register</button>
+        </div>
+
+    </nav>
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="overlay"></div>
+
+        <div class="hero-content">
+
+            <h1>
+                Connect Rural Workers & Employers
+            </h1>
+
+            <p>
+                Empowering villages through transparent employment opportunities
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- AUTH FORM -->
+
+    <div class="form-container">
+
+        <h2 id="formTitle">Login</h2>
+
+        <form id="authForm">
+
+            <!-- REGISTER FIELDS -->
+
+            <div id="registerFields" style="display:none;">
+
+                <input type="text"
+                    id="name"
+                    placeholder="Full Name">
+
+                <input type="text"
+                    id="phone"
+                    placeholder="Phone Number">
+
+                <input type="text"
+                    id="village"
+                    placeholder="Village">
+
+                <select id="role">
+                    <option value="Employer">
+                        Employer
+                    </option>
+
+                    <option value="Worker">
+                        Worker
+                    </option>
+                </select>
+
+            </div>
+
+            <!-- LOGIN FIELDS -->
+
+            <input type="text"
+                id="user_id"
+                placeholder="User ID">
+
+            <input type="password"
+                id="password"
+                placeholder="Password">
+
+            <button type="submit">
+                Submit
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- FEATURES -->
+
+    <section class="features">
+
+        <div class="feature-card">
+            <i class="fas fa-briefcase"></i>
+            <h3>Job Posting</h3>
+            <p>Employers can easily post jobs</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fas fa-users"></i>
+            <h3>Find Workers</h3>
+            <p>Connect with skilled rural workers</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fas fa-money-bill-wave"></i>
+            <h3>Track Earnings</h3>
+            <p>Workers can monitor their income</p>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 Village Workforce Connect
+        </p>
+
+    </footer>
+
+    <!-- JS -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

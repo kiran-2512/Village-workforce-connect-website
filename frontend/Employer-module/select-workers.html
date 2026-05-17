@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Select Workers - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Job Cards */
+        .job-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .job-card h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .job-card p {
+            margin: 6px 0;
+            color: #555;
+        }
+
+        /* Worker Table */
+        .table-wrapper {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2e7d32;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        /* Buttons */
+        .action-btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+
+        .select-btn {
+            background: #2e7d32;
+        }
+
+        .selected-btn {
+            background: #1976d2;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .no-data {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            color: #666;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>Select Suitable Workers</h1>
+        <p>Choose the best candidates for your jobs.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div id="jobsContainer"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+<script>
+    // ===============================================
+    // View Applications - Dynamic Backend Integration
+    // File: frontend/Employer-module/view-applications.html
+    // This replaces all hardcoded sample data.
+    //
+    // Data Flow:
+    // 1. Employer posts a job           -> backend/jobs.json
+    // 2. Worker applies for the job     -> backend/applications.json
+    // 3. Employer opens this page       -> sees all real applications
+    // ===============================================
+
+    // Backend API URL
+    const API_BASE_URL = "http://127.0.0.1:5000";
+
+    // Logged-in employer
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    // Redirect if not logged in
+    if (!user) {
+        alert("Please login first.");
+        window.location.href = "../index.html";
+    }
+
+    // DOM element
+    const container = document.getElementById("jobsContainer");
+
+    // Dynamic data
+    let jobs = [];
+
+    // ===============================================
+    // Fetch Employer Jobs and Applications
+    // ===============================================
+    async function fetchApplications() {
+        try {
+            // Get all jobs from backend
+            const jobsResponse = await fetch(`${API_BASE_URL}/jobs`);
+            const allJobs = await jobsResponse.json();
+
+            // Filter only jobs posted by current employer
+            const employerJobs = allJobs.filter(
+                job => job.employer_id === user.id
+            );
+
+            // For each job, fetch applications
+            const jobsWithApplications = await Promise.all(
+                employerJobs.map(async (job) => {
+                    const applicationsResponse = await fetch(
+                        `${API_BASE_URL}/applications?job_id=${job.job_id}`
+                    );
+
+                    const applications =
+                        await applicationsResponse.json();
+
+                    return {
+                        ...job,
+                        workers: Array.isArray(applications)
+                            ? applications
+                            : []
+                    };
+                })
+            );
+
+            jobs = jobsWithApplications;
+
+            renderApplications();
+        } catch (error) {
+            console.error("Error loading applications:", error);
+
+            container.innerHTML = `
+                <div class="no-data">
+                    <h2>Unable to Load Applications</h2>
+                    <p>Please make sure the backend server is running.</p>
+                </div>
+            `;
+        }
+    }
+
+    // ===============================================
+    // Render Applications
+    // ===============================================
+    function renderApplications() {
+        container.innerHTML = "";
+
+        if (jobs.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <h2>No Applications Yet</h2>
+                    <p>
+                        Post jobs and wait for workers to apply.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        jobs.forEach((job) => {
+            const selectedCount = job.workers.filter(
+                worker => worker.status === "Selected"
+            ).length;
+
+            let workersHtml = "";
+
+            if (job.workers.length === 0) {
+                workersHtml = `
+                    <div class="worker-card">
+                        <p style="text-align:center;">
+                            No workers have applied yet.
+                        </p>
+                    </div>
+                `;
+            } else {
+                job.workers.forEach((worker) => {
+                    const status = worker.status || "Pending";
+
+                    const statusClass =
+                        status === "Selected"
+                            ? "selected"
+                            : status === "Rejected"
+                                ? "rejected"
+                                : "pending";
+
+                    workersHtml += `
+                        <div class="worker-card">
+                            <h4>${worker.worker_name}</h4>
+                            <p><strong>Phone:</strong> ${worker.phone}</p>
+                            <p><strong>Village:</strong> ${worker.village}</p>
+                            <p><strong>Skills:</strong>
+                                ${worker.skills || "Not specified"}
+                            </p>
+                            <p><strong>Experience:</strong>
+                                ${worker.experience || "Not specified"}
+                            </p>
+
+                            <span class="status ${statusClass}">
+                                ${status}
+                            </span>
+
+                            <p style="margin-top: 10px;">
+                                <strong>Selected Count:</strong>
+                                ${selectedCount} / ${job.workersNeeded}
+                            </p>
+                        </div>
+                    `;
+                });
+            }
+
+            const jobCard = document.createElement("div");
+            jobCard.className = "application-card";
+
+            jobCard.innerHTML = `
+                <h3>${job.jobTitle}</h3>
+                <p><strong>Location:</strong> ${job.village}</p>
+                <p><strong>Workers Needed:</strong> ${job.workersNeeded}</p>
+                <div class="worker-list">
+                    ${workersHtml}
+                </div>
+            `;
+
+            container.appendChild(jobCard);
+        });
+    }
+
+    // ===============================================
+    // Navigation
+    // ===============================================
+    function goBack() {
+        window.location.href = "../dashboard.html";
+    }
+
+    function logout() {
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "../index.html";
+    }
+
+    // ===============================================
+    // Initial Load
+    // ===============================================
+    fetchApplications();
+</script>
+</body>
+
+</html>

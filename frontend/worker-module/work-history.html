@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Work History - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* History Cards */
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: 0.3s;
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .history-card h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .history-card p {
+            margin: 6px 0;
+            color: #555;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+
+        .no-history {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>Work History</h1>
+        <p>Review all jobs you have completed and their status.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div id="historyContainer" class="history-grid"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+<script>
+    // ===============================================
+    // Work History - Dynamic Backend Integration
+    // File: frontend/worker-module/work-history.html
+    // Fetches data from: GET /history/<worker_id>
+    // Data is automatically added when employer marks
+    // a job as completed using PUT /jobs/<job_id>/complete
+    // ===============================================
+
+    // Backend API URL
+    const API_BASE_URL = "http://127.0.0.1:5000";
+
+    // Get logged-in worker
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    // Redirect if user is not logged in
+    if (!user) {
+        alert("Please login first.");
+        window.location.href = "../index.html";
+    }
+
+    // DOM Element
+    const historyContainer =
+        document.getElementById("historyContainer");
+
+    // Global work history array
+    let workHistory = [];
+
+    // ===============================================
+    // Fetch Work History from Backend
+    // ===============================================
+    async function fetchWorkHistory() {
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/history/${user.id}`
+            );
+
+            const data = await response.json();
+
+            // Ensure data is always an array
+            workHistory = Array.isArray(data) ? data : [];
+
+            // Render the data
+            renderHistory();
+        } catch (error) {
+            console.error("Error fetching work history:", error);
+
+            historyContainer.innerHTML = `
+                <div class="no-history">
+                    <h2>Unable to Load Work History</h2>
+                    <p>Please make sure the backend server is running.</p>
+                </div>
+            `;
+        }
+    }
+
+    // ===============================================
+    // Render Work History
+    // ===============================================
+    function renderHistory() {
+        historyContainer.innerHTML = "";
+
+        // No history available
+        if (workHistory.length === 0) {
+            historyContainer.innerHTML = `
+                <div class="no-history">
+                    <h2>No Work History Available</h2>
+                    <p>Your completed jobs will appear here.</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Sort latest first (optional)
+        workHistory.sort((a, b) =>
+            new Date(b.date) - new Date(a.date)
+        );
+
+        workHistory.forEach(job => {
+            const card = document.createElement("div");
+            card.className = "history-card";
+
+            const statusClass =
+                job.status === "Completed"
+                    ? "completed"
+                    : "pending";
+
+            card.innerHTML = `
+                <h3>${job.title}</h3>
+                <p><strong>Employer:</strong> ${job.employer}</p>
+                <p><strong>Village:</strong> ${job.village}</p>
+                <p><strong>Date:</strong> ${job.date}</p>
+                <p><strong>Earnings:</strong> ₹${job.earnings}</p>
+                <span class="status ${statusClass}">
+                    ${job.status}
+                </span>
+            `;
+
+            historyContainer.appendChild(card);
+        });
+    }
+
+    // ===============================================
+    // Navigation
+    // ===============================================
+    function goBack() {
+        window.location.href = "../dashboard.html";
+    }
+
+    function logout() {
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "../index.html";
+    }
+
+    // ===============================================
+    // Initial Load
+    // ===============================================
+    fetchWorkHistory();
+</script>
+
+</body>
+
+</html>

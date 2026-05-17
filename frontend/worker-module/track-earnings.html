@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Earnings - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Summary Cards */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary-card i {
+            font-size: 2.5rem;
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .summary-card h2 {
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+
+        /* Earnings Table */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            overflow-x: auto;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2e7d32;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>Track Your Earnings</h1>
+        <p>Monitor completed jobs and total income.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Summary -->
+        <div class="summary">
+            <div class="summary-card">
+                <i class="fas fa-briefcase"></i>
+                <h2 id="totalJobs">0</h2>
+                <p>Jobs Completed</p>
+            </div>
+
+            <div class="summary-card">
+                <i class="fas fa-rupee-sign"></i>
+                <h2 id="totalEarnings">₹0</h2>
+                <p>Total Earnings</p>
+            </div>
+
+            <div class="summary-card">
+                <i class="fas fa-calendar-alt"></i>
+                <h2 id="thisMonth">₹0</h2>
+                <p>This Month</p>
+            </div>
+        </div>
+
+        <!-- Earnings Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Job Title</th>
+                        <th>Employer</th>
+                        <th>Village</th>
+                        <th>Earnings</th>
+                    </tr>
+                </thead>
+                <tbody id="earningsTableBody">
+                    <!-- Data inserted by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+
+    <script>
+        
+    // ===============================================
+    // Track Earnings - Dynamic Backend Integration
+    // File: frontend/worker-module/track-earnings.html
+    // Fetches data from: GET /earnings/<worker_id>
+    // Data is automatically added when employer marks
+    // a job as completed using PUT /jobs/<job_id>/complete
+                        // ===============================================
+
+                        // Backend API URL
+                        const API_BASE_URL = "http://127.0.0.1:5000";
+
+                        // Get logged-in worker
+                        const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+                        // Redirect if not logged in
+                        if (!user) {
+                            alert("Please login first.");
+                        window.location.href = "../index.html";
+    }
+
+                        // DOM Elements
+                        const tableBody = document.getElementById("earningsTableBody");
+
+                        // Global earnings array
+                        let earnings = [];
+
+                        // ===============================================
+                        // Fetch Earnings from Backend
+                        // ===============================================
+                        async function fetchEarnings() {
+        try {
+            const response = await fetch(
+                        `${API_BASE_URL}/earnings/${user.id}`
+                        );
+
+                        const data = await response.json();
+
+                        // Ensure data is always an array
+                        earnings = Array.isArray(data) ? data : [];
+
+                        // Render table and summary
+                        renderEarnings();
+        } catch (error) {
+                            console.error("Error fetching earnings:", error);
+
+                        tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align:center;">
+                                Unable to load earnings data.
+                            </td>
+                        </tr>
+                        `;
+        }
+    }
+
+                        // ===============================================
+                        // Render Earnings Table and Summary
+                        // ===============================================
+                        function renderEarnings() {
+                            // Clear existing rows
+                            tableBody.innerHTML = "";
+
+                        // No earnings yet
+                        if (earnings.length === 0) {
+                            document.getElementById("totalJobs").textContent = "0";
+                        document.getElementById("totalEarnings").textContent = "₹0";
+                        document.getElementById("thisMonth").textContent = "₹0";
+
+                        tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align:center;">
+                                No earnings available yet.
+                            </td>
+                        </tr>
+                        `;
+                        return;
+        }
+
+                        let total = 0;
+                        let thisMonthTotal = 0;
+
+                        const currentDate = new Date();
+                        const currentMonth = currentDate.getMonth();
+                        const currentYear = currentDate.getFullYear();
+
+        earnings.forEach(record => {
+            const amount = Number(record.amount) || 0;
+                        total += amount;
+
+                        // Check if record belongs to current month
+                        const recordDate = new Date(record.date);
+
+                        if (
+                        recordDate.getMonth() === currentMonth &&
+                        recordDate.getFullYear() === currentYear
+                        ) {
+                            thisMonthTotal += amount;
+            }
+
+                        // Create table row
+                        const row = document.createElement("tr");
+
+                        row.innerHTML = `
+                        <td>${record.date}</td>
+                        <td>${record.title}</td>
+                        <td>${record.employer}</td>
+                        <td>${record.village}</td>
+                        <td>₹${amount}</td>
+                        `;
+
+                        tableBody.appendChild(row);
+        });
+
+                        // Update summary cards
+                        document.getElementById("totalJobs").textContent =
+                        earnings.length;
+
+                        document.getElementById("totalEarnings").textContent =
+                        `₹${total}`;
+
+                        document.getElementById("thisMonth").textContent =
+                        `₹${thisMonthTotal}`;
+    }
+
+    // ===============================================
+    // Navigation
+    // ===============================================
+    function goBack() {
+        window.location.href = "../dashboard.html";
+    }
+
+    function logout() {
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "../index.html";
+    }
+
+    // ===============================================
+    // Initial Load
+    // ===============================================
+    fetchEarnings();
+       </script>
+
+</body>
+
+</html>

@@ -1,0 +1,18 @@
+[
+    {
+        "application_id": "APP001",
+        "job_id": "JOB001",
+        "worker_id": "USR003",
+        "worker_name": "Kiran",
+        "phone": "1234567890",
+        "village": "KLR",
+        "skills": "",
+        "experience": "",
+        "status": "Pending",
+        "appliedAt": "2026-05-14T15:02:02.827337"
+    }
+    {
+        "application_id" : "APP002",
+        
+    }
+]
